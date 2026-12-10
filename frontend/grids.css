@@ -18,6 +18,12 @@
   align-items: start;
 }
 
+.col-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .col-1 {
   grid-column-end: span 1;
 }
