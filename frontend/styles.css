@@ -5,7 +5,28 @@
 button{
     font-size: 1rem;
     padding: 0.75em 2em;
+    font-weight: bold;
 }
+
+@keyframes Movefundo {
+    0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+body{
+    background: linear-gradient(45deg, #272727, #383838, rgb(65, 65, 65));
+    min-height: 100vh;
+    background-size: 400% 400%;
+    animation: Movefundo 30s ease infinite ;
+}
+
 
 .login-form-class{
     display: flex;
@@ -31,7 +52,6 @@ button{
     color: white;
     background-color: rgb(0, 230, 0);
     border-radius: 0.4em;
-    font-weight: bold;
 }
 
 /*popup login section*/
@@ -50,4 +70,15 @@ button{
     border-radius: 120px 120px 0 0;
 
     position: relative;
+}
+
+
+
+/* HUD */
+
+.hud-section-class{
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    min-height: 100vh;
 }
