@@ -1,34 +1,35 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Controle de Casa</title>
-    <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="grids.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
 
     <!-- Login -->
     <section id="login-section" class="container login-section-class">
-        <form action="" class="login-form">
+        <form action="" id="login-form" class="login-form-class">
             <h2>Entrar com Login</h2>
-            <input type="email" placeholder="Email..">
-            <input type="password" placeholder="Senha..">
-            <button id="login-submit" type="submit">Logar</button>
+            <input type="email" id="login-email" required placeholder="Email..">
+            <input type="password" id="login-password" required placeholder="Senha..">
             <p id="login-message"></p>
+            <button id="login-submit" type="submit">Logar</button>
         </form>
     </section>
 
 
     <!-- Control HUD -->
     <section id="hud-section" hidden class="container">
-        <h3>STATUS PC:</h3>
-        
-
-
+        <h3>STATUS PC: <span id="status-pc" >ONLINE</span> </h3>
+        <h3>ÚLTIMO HEARTBEAT: <span id="last-heartbeat">PLACEHOLDER</span></h3>
+        <button id="power-submit" type="button">ACIONAR COMPUTADOR</button>
+        <p id="command-feedback" ></p>
+        <button id="logout" type="button">Deslogar</button>
 
     </section>
 

@@ -1,4 +1,8 @@
-.login-form{
+[hidden] {
+    display: none !important;
+}
+
+.login-form-class{
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -6,13 +10,24 @@
     gap: 10px;
 }
 
-.login-form #login-message{
+.login-form-class #login-message{
     color: red;
 }
 
 /*popup login section*/
 .login-section-class{
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
     min-height: 100vh;
+}
+
+
+.status-circle{
+    width: 200px;
+    height: 100px;
+    border-radius: 120px 120px 0 0;
+
+    position: relative;
 }
