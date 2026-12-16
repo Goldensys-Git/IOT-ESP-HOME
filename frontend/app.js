@@ -9,6 +9,15 @@ import {
   onAuthStateChanged,
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
+import {
+  getDatabase,
+  get,
+  ref,
+  onValue,
+  set
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+
+
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -29,6 +38,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const analytics = getAnalytics(app);
 const auth = getAuth(app);
+const db = getDatabase(app);
 
 // App
 const LoginForm = document.querySelector("#login-form");
@@ -40,7 +50,14 @@ const LogoutButton = document.querySelector("#logout");
 
 const LoginSection = document.querySelector("#login-section");
 const HudSection = document.querySelector("#hud-section");
+let StoredUnsubscribeFunction;
+let StoredObject;
 
+const StatusPC = document.querySelector('#status-pc');
+const lastHeartBeat = document.querySelector('#last-heartbeat')
+
+const PCHUDintervalTime = 5000;
+let PCHUDintervalID;
 
 
 function ToggleLoginPage(value) {
@@ -62,10 +79,59 @@ function displayLoginMessage(value) {
   }
 }
 
+function updatePCHud(status, HeartBeat) {
+
+  if (status === undefined || HeartBeat === undefined) {
+    console.log("ERROR: not enough values for HUD")
+    return
+  }
+  
+  const IsFresh = (Date.now() - HeartBeat)  < 70000;
+  const IsOnline = status === true && IsFresh
+
+    if (IsFresh) {
+      const dateString = new Date(HeartBeat).toLocaleString("pt-BR")
+      lastHeartBeat.textContent = dateString
+      lastHeartBeat.style.backgroundColor = "green";
+    }
+    else {
+      if (HeartBeat === 0) {
+        lastHeartBeat.textContent = "NUNCA";
+      }
+      else {
+        const dateString = new Date(HeartBeat).toLocaleString("pt-BR");
+        lastHeartBeat.textContent = dateString;
+      }
+
+      lastHeartBeat.style.backgroundColor = "red";
+    }
+  
+   if (IsOnline) {
+      StatusPC.textContent = "ONLINE";
+      StatusPC.style.backgroundColor = "green";
+    }
+    else {
+      StatusPC.textContent = "SEM RESPOSTA";
+      StatusPC.style.backgroundColor = "red";
+    }
+};
+
 
 onAuthStateChanged(auth, (user) => {
   if (user) {
     ToggleLoginPage(false)
+    const StatusRef = ref(db, "pc/status")
+    StoredUnsubscribeFunction = onValue(StatusRef, (snapshot) => {
+      StoredObject = snapshot.val();
+      if (!StoredObject) return
+      updatePCHud(StoredObject.online, StoredObject.lastHeartBeat)
+    })
+
+    PCHUDintervalID = setInterval(() => {
+      if (!StoredObject) {return}
+      updatePCHud(StoredObject.online, StoredObject.lastHeartBeat)
+    }, PCHUDintervalTime);
+
   }
   else {
     ToggleLoginPage(true)
@@ -93,12 +159,27 @@ LoginForm.addEventListener("submit", (event) => {
   
 });
 
-// TODO:
-//  signOut and stop the calling for the database after these are added
+
 LogoutButton.addEventListener("click", (event) => {
   signOut(auth).then(() => {
     LoginEmail.value = ""
     LoginPassword.value = ""
     displayLoginMessage("Usuário Saiu Com Sucesso.")
   })
+  if (StoredUnsubscribeFunction) {
+    StoredUnsubscribeFunction();
+  }
+
+  if (PCHUDintervalID) {
+    clearInterval(PCHUDintervalID);
+    PCHUDintervalID = undefined;
+  }
 });
+
+
+
+
+
+
+
+

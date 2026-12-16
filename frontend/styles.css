@@ -109,8 +109,10 @@ body{
     border-radius: 1rem;
 }
 
-.status-display{
+.status-display,
+.heartbeat-display{
     display: inline;
     font-weight: bold;
+    color: white;
     /* Background Color Changed In JS */
 }
