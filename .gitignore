@@ -1,0 +1,9 @@
+.pio
+.vscode/
+
+include/README
+lib/README
+test/README
+
+# DO NOT REMOVE
+include/secrets.h
