@@ -152,14 +152,14 @@ onAuthStateChanged(auth, (user) => {
     StoredUnsubscribeFunction = onValue(StatusRef, (snapshot) => {
       StoredObject = snapshot.val();
       if (!StoredObject) return;
-      updatePCHud(StoredObject.online, StoredObject.lastHeartbeat);
+      updatePCHud(StoredObject.online, StoredObject.lastHeartBeat);
     });
 
     PCHUDintervalID = setInterval(() => {
       if (!StoredObject) {
         return;
       }
-      updatePCHud(StoredObject.online, StoredObject.lastHeartbeat);
+      updatePCHud(StoredObject.online, StoredObject.lastHeartBeat);
     }, PCHUDintervalTime);
 
     const CommandRef = ref(db, "pc/command");
