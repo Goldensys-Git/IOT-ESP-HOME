@@ -123,7 +123,7 @@ function returnPowerAvaiability() {
   return true
 }
 
-function updateCommandFeedback(action, requestedAt, success) {
+function updateCommandFeedback(action, requestedAt, agent, success) {
   if (!action || requestedAt === undefined) {
     console.log("NOT ENOUGH INFO FOR COMMAND FEEDBACK");
     return;
@@ -132,12 +132,13 @@ function updateCommandFeedback(action, requestedAt, success) {
   let textContent;
   let formatedRequestedAt = requestedAt > 0 ? new Date(requestedAt).toLocaleString("pt-BR") : "NUNCA"
 
+
   if (success) {
-    textContent = `COMANDO ${action} EXECUTADO EM ${formatedRequestedAt}`;
+    textContent = `COMANDO ${action} EXECUTADO EM ${formatedRequestedAt} AGENTE: ${agent}`;
     
   }
   else {
-    textContent = `ERRO: ${action} EM ${formatedRequestedAt}`
+    textContent = `ERRO: ${action} EM ${formatedRequestedAt} AGENTE: ${agent}`
   }
 
   CommandFeedback.textContent = textContent;
@@ -166,7 +167,7 @@ onAuthStateChanged(auth, (user) => {
       if (!snapshot.val()) return;
       CommandFeedBackObject = snapshot.val();
       PowerSubmit.disabled = !returnPowerAvaiability();
-      updateCommandFeedback(CommandFeedBackObject.action, CommandFeedBackObject.requestedAt, true);
+      updateCommandFeedback(CommandFeedBackObject.action, CommandFeedBackObject.requestedAt, CommandFeedBackObject.agent, true);
     });
   } else {
     ToggleLoginPage(true);
@@ -218,15 +219,15 @@ PowerSubmit.addEventListener("click", (event) => {
   event.preventDefault();
 
   if (!returnPowerAvaiability()) {
-    updateCommandFeedback("CONTROLADOR NÃO PRONTO PARA EXECUTAR AÇÃO", Date.now(), false)
+    updateCommandFeedback("CONTROLADOR NÃO PRONTO PARA EXECUTAR AÇÃO", Date.now(), "User", false)
     return
   }
 
   const CommandRef = ref(db, "pc/command");
-  set(CommandRef, { action: "power_pulse", requestedAt: Date.now() }).catch(
+  set(CommandRef, { action: "power_pulse", requestedAt: Date.now(), agent: "User" }).catch(
     (error) => {
       console.error(`ERROR: ${error} WHILE EXECUTING COMMAND`);
-      updateCommandFeedback("FALHA DE COMUNICAÇÃO COM O SERVIDOR", Date.now(), false);
+      updateCommandFeedback("FALHA DE COMUNICAÇÃO COM O SERVIDOR", Date.now(), "User", false);
     },
   );
 });
