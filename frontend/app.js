@@ -11,12 +11,10 @@ import {
 
 import {
   getDatabase,
-  get,
   ref,
   onValue,
-  set
+  set,
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
-
 
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
@@ -44,21 +42,25 @@ const db = getDatabase(app);
 const LoginForm = document.querySelector("#login-form");
 const LoginEmail = document.querySelector("#login-email");
 const LoginPassword = document.querySelector("#login-password");
-const LoginMessage = document.querySelector('#login-message');
+const LoginMessage = document.querySelector("#login-message");
+
+const CommandFeedback = document.querySelector("#command-feedback");
+const PowerSubmit = document.querySelector("#power-submit");
 
 const LogoutButton = document.querySelector("#logout");
 
 const LoginSection = document.querySelector("#login-section");
 const HudSection = document.querySelector("#hud-section");
 let StoredUnsubscribeFunction;
+let StoredCommandFunction;
 let StoredObject;
+let CommandFeedBackObject;
 
-const StatusPC = document.querySelector('#status-pc');
-const lastHeartBeat = document.querySelector('#last-heartbeat')
+const StatusPC = document.querySelector("#status-pc");
+const lastHeartBeat = document.querySelector("#last-heartbeat");
 
 const PCHUDintervalTime = 5000;
 let PCHUDintervalID;
-
 
 function ToggleLoginPage(value) {
   if (!value) {
@@ -72,72 +74,104 @@ function ToggleLoginPage(value) {
 
 function displayLoginMessage(value) {
   if (value) {
-    LoginMessage.textContent = value
-  }
-  else {
-    LoginMessage.textContent = ""
+    LoginMessage.textContent = value;
+  } else {
+    LoginMessage.textContent = "";
   }
 }
 
 function updatePCHud(status, HeartBeat) {
-
   if (status === undefined || HeartBeat === undefined) {
-    console.log("ERROR: not enough values for HUD")
-    return
+    console.log("ERROR: not enough values for HUD");
+    return;
   }
-  
-  const IsFresh = (Date.now() - HeartBeat)  < 70000;
-  const IsOnline = status === true && IsFresh
 
-    if (IsFresh) {
-      const dateString = new Date(HeartBeat).toLocaleString("pt-BR")
-      lastHeartBeat.textContent = dateString
-      lastHeartBeat.style.backgroundColor = "green";
-    }
-    else {
-      if (HeartBeat === 0) {
-        lastHeartBeat.textContent = "NUNCA";
-      }
-      else {
-        const dateString = new Date(HeartBeat).toLocaleString("pt-BR");
-        lastHeartBeat.textContent = dateString;
-      }
+  const IsFresh = Date.now() - HeartBeat < 70000;
+  const IsOnline = status === true && IsFresh;
 
-      lastHeartBeat.style.backgroundColor = "red";
+  if (IsFresh) {
+    const dateString = new Date(HeartBeat).toLocaleString("pt-BR");
+    lastHeartBeat.textContent = dateString;
+    lastHeartBeat.style.backgroundColor = "green";
+  } else {
+    if (HeartBeat === 0) {
+      lastHeartBeat.textContent = "NUNCA";
+    } else {
+      const dateString = new Date(HeartBeat).toLocaleString("pt-BR");
+      lastHeartBeat.textContent = dateString;
     }
-  
-   if (IsOnline) {
-      StatusPC.textContent = "ONLINE";
-      StatusPC.style.backgroundColor = "green";
-    }
-    else {
-      StatusPC.textContent = "SEM RESPOSTA";
-      StatusPC.style.backgroundColor = "red";
-    }
-};
 
+    lastHeartBeat.style.backgroundColor = "red";
+  }
+
+  if (IsOnline) {
+    StatusPC.textContent = "ONLINE";
+    StatusPC.style.backgroundColor = "green";
+  } else {
+    StatusPC.textContent = "SEM RESPOSTA";
+    StatusPC.style.backgroundColor = "red";
+  }
+}
+function returnPowerAvaiability() {
+  if (!CommandFeedBackObject || CommandFeedBackObject.action != "standby") {
+    PowerSubmit.textContent = "CONTROLADOR OCUPADO";
+    PowerSubmit.style.backgroundColor = "red";
+    return false
+  }
+  PowerSubmit.textContent = "ACIONAR COMPUTADOR";
+  PowerSubmit.style.backgroundColor = "green";
+  return true
+}
+
+function updateCommandFeedback(action, requestedAt, success) {
+  if (!action || requestedAt === undefined) {
+    console.log("NOT ENOUGH INFO FOR COMMAND FEEDBACK");
+    return;
+  }
+
+  let textContent;
+  let formatedRequestedAt = requestedAt > 0 ? new Date(requestedAt).toLocaleString("pt-BR") : "NUNCA"
+
+  if (success) {
+    textContent = `COMANDO ${action} EXECUTADO EM ${formatedRequestedAt}`;
+    
+  }
+  else {
+    textContent = `ERRO: ${action} EM ${formatedRequestedAt}`
+  }
+
+  CommandFeedback.textContent = textContent;
+
+}
 
 onAuthStateChanged(auth, (user) => {
   if (user) {
-    ToggleLoginPage(false)
-    const StatusRef = ref(db, "pc/status")
+    ToggleLoginPage(false);
+    const StatusRef = ref(db, "pc/status");
     StoredUnsubscribeFunction = onValue(StatusRef, (snapshot) => {
       StoredObject = snapshot.val();
-      if (!StoredObject) return
-      updatePCHud(StoredObject.online, StoredObject.lastHeartBeat)
-    })
+      if (!StoredObject) return;
+      updatePCHud(StoredObject.online, StoredObject.lastHeartbeat);
+    });
 
     PCHUDintervalID = setInterval(() => {
-      if (!StoredObject) {return}
-      updatePCHud(StoredObject.online, StoredObject.lastHeartBeat)
+      if (!StoredObject) {
+        return;
+      }
+      updatePCHud(StoredObject.online, StoredObject.lastHeartbeat);
     }, PCHUDintervalTime);
 
+    const CommandRef = ref(db, "pc/command");
+    StoredCommandFunction = onValue(CommandRef, (snapshot) => {
+      if (!snapshot.val()) return;
+      CommandFeedBackObject = snapshot.val();
+      PowerSubmit.disabled = !returnPowerAvaiability();
+      updateCommandFeedback(CommandFeedBackObject.action, CommandFeedBackObject.requestedAt, true);
+    });
+  } else {
+    ToggleLoginPage(true);
   }
-  else {
-    ToggleLoginPage(true)
-  }
-})
-
+});
 
 LoginForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -146,40 +180,53 @@ LoginForm.addEventListener("submit", (event) => {
   const Password = LoginPassword.value;
 
   signInWithEmailAndPassword(auth, Email, Password)
-  .then((UserCredential) => {
-    // Login Succeded
-    displayLoginMessage("")
-    LoginEmail.value = ""
-    LoginPassword.value = ""
-    const User = UserCredential.user;
-  }).catch((error) => {
-    // Login Failed
-    displayLoginMessage(error.message)
-  })
-  
+    .then((UserCredential) => {
+      // Login Succeded
+      displayLoginMessage("");
+      LoginEmail.value = "";
+      LoginPassword.value = "";
+      const User = UserCredential.user;
+    })
+    .catch((error) => {
+      // Login Failed
+      displayLoginMessage(error.message);
+    });
 });
-
 
 LogoutButton.addEventListener("click", (event) => {
   signOut(auth).then(() => {
-    LoginEmail.value = ""
-    LoginPassword.value = ""
-    displayLoginMessage("Usuário Saiu Com Sucesso.")
-  })
+    LoginEmail.value = "";
+    LoginPassword.value = "";
+    displayLoginMessage("Usuário Saiu Com Sucesso.");
+  });
   if (StoredUnsubscribeFunction) {
     StoredUnsubscribeFunction();
+  }
+
+  if (StoredCommandFunction) {
+    StoredCommandFunction();
   }
 
   if (PCHUDintervalID) {
     clearInterval(PCHUDintervalID);
     PCHUDintervalID = undefined;
   }
+
 });
 
+PowerSubmit.addEventListener("click", (event) => {
+  event.preventDefault();
 
+  if (!returnPowerAvaiability()) {
+    updateCommandFeedback("CONTROLADOR NÃO PRONTO PARA EXECUTAR AÇÃO", Date.now(), false)
+    return
+  }
 
-
-
-
-
-
+  const CommandRef = ref(db, "pc/command");
+  set(CommandRef, { action: "power_pulse", requestedAt: Date.now() }).catch(
+    (error) => {
+      console.error(`ERROR: ${error} WHILE EXECUTING COMMAND`);
+      updateCommandFeedback("FALHA DE COMUNICAÇÃO COM O SERVIDOR", Date.now(), false);
+    },
+  );
+});

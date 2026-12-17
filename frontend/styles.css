@@ -109,6 +109,10 @@ body{
     border-radius: 1rem;
 }
 
+.computer-hud #command-feedback {
+    color: red;
+}
+
 .status-display,
 .heartbeat-display{
     display: inline;
