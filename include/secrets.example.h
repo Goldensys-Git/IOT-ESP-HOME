@@ -1,0 +1,9 @@
+#pragma once
+
+#define WIFI_SSID "YOUR_WIFI_SSID"
+#define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+
+#define FIREBASE_API_KEY "YOUR_FIREBASE_API_KEY"
+#define FIREBASE_DATABASE_URL "https://your-project-default-rtdb.firebaseio.com"
+#define ESP_EMAIL "YOUR_ESP_ACCOUNT_EMAIL"
+#define ESP_PASSWORD "YOUR_ESP_ACCOUNT_PASSWORD"
