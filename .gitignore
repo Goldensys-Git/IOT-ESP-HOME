@@ -7,3 +7,4 @@ test/README
 
 # DO NOT REMOVE
 include/secrets.h
+pc_monitor/config.json
